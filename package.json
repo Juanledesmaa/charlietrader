@@ -1,0 +1,36 @@
+{
+  "name": "charlietrader",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@shopify/react-native-skia": "2.6.2",
+    "expo": "~57.0.15",
+    "expo-build-properties": "~57.0.13",
+    "expo-camera": "~57.0.4",
+    "expo-dev-client": "~57.0.14",
+    "expo-file-system": "~57.0.5",
+    "expo-mlkit-ocr": "^0.2.7",
+    "expo-secure-store": "~57.0.1",
+    "expo-sharing": "~57.0.14",
+    "expo-sqlite": "~57.0.1",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.2",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "android:dev": "expo run:android",
+    "android:release": "expo run:android --variant release",
+    "prebuild": "expo prebuild --clean",
+    "tsc": "tsc --noEmit"
+  },
+  "private": true
+}
