@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
+import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { color } from './src/theme';
 import { ScanScreen } from './src/screens/ScanScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
@@ -16,6 +16,13 @@ import { useStore } from './src/store';
  * docs/designs/charlietrader-mvp.md.
  */
 type Screen = 'scan' | 'review' | 'inventory' | 'settings';
+
+/**
+ * The status bar is translucent so the camera can run full-bleed, which means
+ * Android's SafeAreaView pads nothing at the top. Non-camera screens have to
+ * clear it themselves or their header collides with the clock and battery.
+ */
+const statusBarPad = Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 0;
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('scan');
@@ -38,7 +45,7 @@ export default function App() {
       {fullBleed ? (
         <ScanScreen onReview={() => setScreen('review')} onSettings={() => setScreen('settings')} />
       ) : (
-        <SafeAreaView style={s.safe}>
+        <SafeAreaView style={[s.safe, { paddingTop: statusBarPad }]}>
           {screen === 'review' && (
             <ReviewScreen onBack={() => setScreen('scan')} onInventory={() => setScreen('inventory')} />
           )}

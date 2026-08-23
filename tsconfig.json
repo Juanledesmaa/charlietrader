@@ -6,8 +6,9 @@
     "noEmit": true
   },
   "exclude": [
-    "ios",
     "android",
-    "node_modules"
+    "ios",
+    "node_modules",
+    "src/__tests__"
   ]
 }
