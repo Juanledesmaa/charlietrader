@@ -16,7 +16,7 @@ import {
   roundTo,
   suggestPrice,
 } from '../pricing.ts';
-import { buildQuery, percentile } from '../providers/ebay.ts';
+import { buildQuery, percentile } from '../providers/ebayMath.ts';
 
 test('normalizeNumber uppercases and strips whitespace', () => {
   assert.equal(normalizeNumber('tg01/tg30'), 'TG01/TG30');
@@ -37,6 +37,12 @@ test('extractNumberTokens handles every real Pokemon number format', () => {
     ['001', '001'],
     ['SWSH284', 'SWSH284'],
     ['XY177', 'XY177'],
+    ['BW50', 'BW50'],
+    // Alternate-art variants share a number and differ only by a suffix letter.
+    ['074a/147', '074A/147'],
+    ['050b/147', '050B/147'],
+    // A few promos are numbered as words.
+    ['THREE', 'THREE'],
   ];
   for (const [input, expected] of cases) {
     assert.ok(
@@ -62,8 +68,12 @@ test('extractNumberTokens is empty for text with no numbers', () => {
 });
 
 test('roundTo respects the increment', () => {
-  assert.equal(roundTo(10.11, 0.25), 10.25);
-  assert.equal(roundTo(10.12, 0.25), 10.0);
+  // Nearest quarter, not "always up": the midpoint between 10.00 and 10.25 is
+  // 10.125, so 10.11 belongs to 10.00 and 10.13 to 10.25.
+  assert.equal(roundTo(10.11, 0.25), 10.0);
+  assert.equal(roundTo(10.13, 0.25), 10.25);
+  assert.equal(roundTo(10.4, 0.25), 10.5);
+  // Zero increment falls back to plain cents.
   assert.equal(roundTo(10.129, 0), 10.13);
 });
 

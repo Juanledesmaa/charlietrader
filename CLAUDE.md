@@ -73,9 +73,13 @@ must always offer a variant chip when more than one printing has a price.
 
 **Never parse collector numbers into components.** Match `number_norm` against the catalog's
 own value by string equality. A naive `(\d{1,3})/(\d{1,3})` pattern misses ~10.9% of the
-catalog — every Trainer Gallery (`TG01/TG30`), Galarian Gallery (`GG19/GG70`), both Shiny
-Vaults, the Radiant Collections, and bare promos (`001`, `SWSH284`). Extraction lives in
-`src/cardNumber.ts` (pure, no native imports, so it's testable).
+catalog. Measured against the full on-device catalog (27,805 numbered cards): the shipped
+patterns match **99.74%**, the naive one **89.06%**. It dies on every Trainer Gallery
+(`TG01/TG30`), Galarian Gallery (`GG19/GG70`), both Shiny Vaults, alternate-art suffixes
+(`074a/147`), and bare promos (`001`, `SWSH284`, `BW50`). Extraction lives in
+`src/cardNumber.ts` (pure, no native imports, so it's testable). The ~72 still unmatched are
+single-character numbers (`A/28`) — left alone on purpose, since matching a bare letter
+would fire on OCR noise far more often than it would find a card.
 
 **eBay returns asks, not sold prices.** Marketplace Insights is restricted to existing
 developers and the Finding API is decommissioned, so `CompsProvider` gives active-listing

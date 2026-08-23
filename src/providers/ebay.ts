@@ -19,6 +19,9 @@ import * as SecureStore from 'expo-secure-store';
 import { db } from '../db';
 import type { CompsProvider } from './types';
 import type { AskSummary, Card, SubType } from '../types';
+import { buildQuery, percentile } from './ebayMath';
+
+export { buildQuery, percentile };
 
 const OAUTH = 'https://api.ebay.com/identity/v1/oauth2/token';
 const SEARCH = 'https://api.ebay.com/buy/browse/v1/item_summary/search';
@@ -82,25 +85,6 @@ async function token(): Promise<string | null> {
   const j = (await res.json()) as { access_token: string; expires_in: number };
   _token = { value: j.access_token, expiresAt: Date.now() + j.expires_in * 1000 };
   return _token.value;
-}
-
-/** 25th percentile, linear interpolation. The bottom of the ask distribution
- *  tracks the clearing price far better than the middle does. */
-export function percentile(sorted: number[], p: number): number {
-  if (!sorted.length) return NaN;
-  if (sorted.length === 1) return sorted[0];
-  const idx = (sorted.length - 1) * p;
-  const lo = Math.floor(idx);
-  const hi = Math.ceil(idx);
-  if (lo === hi) return sorted[lo];
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
-}
-
-export function buildQuery(card: Card, subType: SubType): string {
-  const parts = [card.name];
-  if (card.number) parts.push(card.number);
-  if (subType && subType.toLowerCase() !== 'normal') parts.push(subType);
-  return parts.join(' ');
 }
 
 export class EbayComps implements CompsProvider {

@@ -387,7 +387,8 @@ Both surviving blockers are fixed above:
 - **`subType` never resolved** → new "Variant resolution" rule in the Scan pipeline.
 - **Collector-number regex missed 10.9% of the catalog** (verified live: 3,039 of
   27,805 products) → broadened token pattern plus exact match against the catalog's
-  own `number` value.
+  own `number` value. Re-measured after implementation against the full on-device
+  catalog: **99.74% matched, 72 misses**, vs 89.06% / 3,042 for the naive pattern.
 
 Corrections the review forced into the doc: TCGCSV `/products` has no `printedTotal`
 and nests `Number` / `Rarity` in `extendedData`; the daily sync is 21.1 s / 6.9 MB

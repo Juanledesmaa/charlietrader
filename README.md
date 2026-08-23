@@ -124,10 +124,13 @@ the high-value inventory.
 The manual picker is designed as if it fires every time. When it fires 15% of the time
 it feels fast instead of broken.
 
-Number matching is verified against the live catalog: **99.87% of numbered products**
-across a 40-set sample, versus 97.76% for a naive `NN/NN` regex — which dies completely
-on Trainer Galleries (`TG01/TG30`), Galarian Gallery (`GG19/GG70`), Shiny Vaults, and
-bare-numbered promos.
+Number matching is verified against the **complete** on-device catalog — all 218 sets,
+27,805 numbered cards: **99.74% matched (72 misses)** versus **89.06% (3,042 misses)**
+for a naive `NN/NN` regex, which dies outright on Trainer Galleries (`TG01/TG30`),
+Galarian Gallery (`GG19/GG70`), Shiny Vaults, alternate-art suffixes (`074a/147`),
+and bare-numbered promos. The 72 remaining are single-character numbers (`A/28`) from a
+novelty set, left to the name-search lane deliberately: matching a bare letter would fire
+on OCR noise far more often than it would find a card.
 
 ## Printing
 

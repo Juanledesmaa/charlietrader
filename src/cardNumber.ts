@@ -8,11 +8,25 @@
  * Radiant Collections, and bare-numbered promos.
  */
 
-/** Slashed numbers, with or without an alpha prefix on either side. */
-const SLASHED = /([A-Z]{0,4}\d{1,4})\s*\/\s*([A-Z]{0,4}\d{1,4})/gi;
+/**
+ * Slashed numbers. The alpha PREFIX covers Trainer/Galarian Galleries
+ * (TG01/TG30, GG19/GG70); the optional trailing letter covers alternate-art
+ * variants that share a number (074a/147, 074b/147, 050a/147).
+ */
+const SLASHED = /([A-Z]{0,4}\d{1,4}[A-Z]?)\s*\/\s*([A-Z]{0,4}\d{1,4}[A-Z]?)/gi;
 
-/** Bare numbers: promos ('001') and set-coded promos ('SWSH284'). */
-const BARE = /\b([A-Z]{2,5}\d{1,4}|\d{1,4})\b/gi;
+/** Bare numbers: promos ('001'), set-coded promos ('SWSH284', 'BW50'). */
+const BARE = /\b([A-Z]{1,5}\d{1,4}[A-Z]?|\d{1,4}[A-Z]?)\b/gi;
+
+/**
+ * A handful of promos are numbered as English words rather than digits
+ * (McDonald's and similar sets). Cheap to cover, and they are otherwise
+ * unreachable through the number lane entirely.
+ */
+const WORD_NUMBERS = [
+  'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX',
+  'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE',
+];
 
 /**
  * Uppercase and strip whitespace. Matching compares against the catalog's own
@@ -39,6 +53,11 @@ export function extractNumberTokens(text: string): string[] {
 
   for (const m of text.matchAll(SLASHED)) push(`${m[1]}/${m[2]}`);
   for (const m of text.matchAll(BARE)) push(m[1]);
+
+  const upper = text.toUpperCase();
+  for (const w of WORD_NUMBERS) {
+    if (new RegExp(`\\b${w}\\b`).test(upper)) push(w);
+  }
 
   return out;
 }
